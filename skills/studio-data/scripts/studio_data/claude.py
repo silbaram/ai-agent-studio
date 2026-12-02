@@ -631,6 +631,47 @@ def lessons_reference(script: Path = SCRIPT) -> str:
     return (script.resolve().parents[1] / "references/lessons.md").as_posix()
 
 
+NOTE_NAME = "continue.md"   # 게임 프로젝트 맨 위의 이어 갈 일 노트
+NOTE_MAX_BYTES = 16000     # 정할 것 여덟을 모양대로 적어도 이보다 작다(한글은 한 글자 3바이트). 넘으면 지난 일과 경위가 쌓인 것이다
+NOTE_SKILL_MAX = 60        # 둘째 줄의 <스킬> 자리에 들어갈 글자 수
+
+
+def _note_doc(script: Path = SCRIPT) -> Path:
+    return script.resolve().parents[1] / "references/continue-note.md"
+
+
+def note_pickup_line(script: Path = SCRIPT) -> str:
+    """노트 틀의 둘째 줄('이어 받는 법: <스킬> …'). 틀의 원본은 continue-note.md다. 읽지 못하면 빈 글."""
+    try:
+        block = _note_doc(script).read_text(encoding="utf-8").split("```text\n", 1)[1].split("```", 1)[0]
+    except (OSError, IndexError):
+        return ""
+    lines = block.splitlines()
+    return lines[1] if len(lines) > 1 else ""
+
+
+def _note_problems(path: Path) -> list[str]:
+    """continue.md가 틀(첫 줄 제목, 둘째 줄 틀 문장)과 크기 눈금을 지키는지. 어긋난 곳마다 한 줄."""
+    try:
+        text = path.read_text(encoding="utf-8-sig")   # Windows 편집기가 붙이는 BOM은 제목 앞 글자로 보지 않는다
+    except (OSError, UnicodeDecodeError):
+        return []
+    lines, problems = text.splitlines(), []
+    if not (lines and lines[0].startswith("# 이어 갈 일 (")):
+        problems.append("첫 줄이 '# 이어 갈 일 (<적은 날짜와 시각>)'이 아닙니다.")
+    template = note_pickup_line()
+    if "<스킬>" in template:
+        head, tail = template.split("<스킬>", 1)
+        second = lines[1] if len(lines) > 1 else ""
+        skill = second[len(head):len(second) - len(tail)] if len(second) > len(head) + len(tail) else ""
+        if not (second.startswith(head) and second.endswith(tail) and skill.strip() and len(skill) <= NOTE_SKILL_MAX):
+            problems.append("둘째 줄이 틀 문장과 다릅니다. 둘째 줄은 `<스킬>`만 채운 틀 그대로이고, 하던 일과 경위는 넣지 않습니다.")
+    size = len(text.encode("utf-8"))
+    if size > NOTE_MAX_BYTES:
+        problems.append(f"노트가 {size}바이트로 {NOTE_MAX_BYTES}바이트를 넘습니다. 남은 정할 것과 할 일, 커밋하지 않은 변경만 남깁니다.")
+    return problems
+
+
 def session_start(payload_text: str, project: Path | None = None) -> tuple[int, str, str]:
     """세션을 시작할 때마다 배운 것을 어디에 남기는지 한 줄로 알린다. 보고 쪽 연결만으로는 그 문서를 열지 않으면 닿지 않는다.
     대화를 압축하거나 지우거나 이어 열면 앞서 보인 경고가 맥락에 없을 수 있어, 그 세션의 기록을 지워 다음 편집에 모두 보인다."""
@@ -661,6 +702,12 @@ def post_edit(payload_text: str, project: Path | None = None) -> tuple[int, str,
     if target is None:
         return 0, "", ""
     path, rel = target
+    if rel.as_posix().lower() == NOTE_NAME:
+        problems = _note_problems(path) if path.is_file() else []
+        if not problems:
+            return 0, "", ""
+        return 2, "", (f"{NOTE_NAME}: 노트가 틀과 다릅니다 (편집은 이미 반영됨, 고쳐야 합니다)\n" + "\n".join(problems)
+                       + f"\n`{_note_doc().as_posix()}`를 읽고 노트를 새로 쓰세요. 지난 멈춤에서 한 일과 경위는 옮기지 않습니다.\n")
     at_root = len(rel.parts) == 1 and path.suffix.lower() == ".json" and path.stem.lower() in c.FOREIGN_NAMES  # check는 프로젝트 바로 아래의 levels.json도 읽는다
     if (rel.parts[0] not in WATCHED and not at_root) or not path.is_file():
         return 0, "", ""
