@@ -81,13 +81,14 @@ class ContinueNote(unittest.TestCase):
         self.assertIn("continue.md", guide)
 
     def test_root_note_does_not_trigger_the_edit_hook(self):
-        # 노트에 숫자가 있어도 데이터 검사나 숫자 출처 검사가 돌지 않는다
+        # 노트에 숫자가 있어도 데이터 검사나 숫자 출처 검사가 돌지 않는다. 틀은 419번의 노트 검사가 본다
         from studio_data import claude
         temp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, temp)
         (temp / "design").mkdir()
         note = temp / "continue.md"
-        note.write_text("# 이어 갈 일\n- 정할 것: 판 시간 하한 3분, 퍼즐 9개\n", encoding="utf-8")
+        pickup = claude.note_pickup_line().replace("<스킬>", "level-design")
+        note.write_text(f"# 이어 갈 일 (2026-11-23 14:05 +09:00)\n{pickup}\n- 정할 것: 판 시간 하한 3분, 퍼즐 9개\n", encoding="utf-8")
         payload = {"session_id": "s", "cwd": str(temp), "tool_name": "Write",
                    "tool_input": {"file_path": str(note), "content": read(note)}}
         self.assertEqual(claude.post_edit(json.dumps(payload), temp), (0, "", ""))
