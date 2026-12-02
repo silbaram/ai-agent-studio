@@ -30,7 +30,7 @@
 
 ## 효과가 규칙인 콘텐츠의 비교
 
-피해·방어가 고정 스탯이 아니라 덱 구성, 뽑은 카드, 키워드 같은 규칙에서 나오면 [progression-economy](../../progression-economy/SKILL.md) 검사기의 점수·위협도와 [combat-balance](../../combat-balance/SKILL.md)의 처치 시간으로 판단하지 않는다. 게임 규칙 코드를 그대로 돌리는 시뮬레이터로 비교하고, 한 번에 값 하나만 바꾼다. 빌드 지문(`game_build`)은 시뮬레이터가 결과 파일 안에 남기고, 문서에는 `[계산: reports/…]`로 그 파일만 가리킨다. 태그 안에 지문을 덧붙이면 출처 경로 검사가 파일을 찾지 못한다. 그런 콘텐츠를 아이템 칸에 맞추는 법은 [progression-economy의 형식](../../progression-economy/references/data-format.md#효과가-규칙인-콘텐츠).
+피해·방어가 고정 스탯이 아니라 덱 구성, 뽑은 카드, 키워드 같은 규칙에서 나오면 [progression-economy](../../progression-economy/SKILL.md) 검사기의 점수·위협도와 [combat-balance](../../combat-balance/SKILL.md)의 처치 시간으로 판단하지 않는다. 게임 규칙 코드를 그대로 돌리는 시뮬레이터로 비교하고, 한 번에 값 하나만 바꾼다. 시뮬레이터나 측정 스크립트는 프로젝트 안(`reports/<주제>/`나 게임의 시뮬레이터 폴더)에 두어 다시 돌릴 수 있게 한다. 대화 임시 폴더나, 다 하면 지우는 일하던 파일 자리(`reports/work/`)에 두지 않는다. 결과 표는 `reports/`의 결과 파일에 두고, 설계 기록에는 그 파일 링크와 사용자가 정한 것만 적는다. 빌드 지문(`game_build`)은 시뮬레이터가 결과 파일 안에 남기고, 문서에는 `[계산: reports/…]`로 그 파일만 가리킨다. 태그 안에 지문을 덧붙이면 출처 경로 검사가 파일을 찾지 못한다. 그런 콘텐츠를 아이템 칸에 맞추는 법은 [progression-economy의 형식](../../progression-economy/references/data-format.md#효과가-규칙인-콘텐츠).
 
 ## 엔진과 연결
 
