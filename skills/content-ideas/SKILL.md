@@ -1,12 +1,12 @@
 ---
 name: content-ideas
-description: "Proposes game content (classes, skills, cards, stages, enemies, items) with the user, the main design step once the core loop holds. It proposes sourced genre laws first, then two or three structurally different sets that follow them, refines one with the user, and hands on pillar-level claims as hypotheses, rules to system design and numbers to data. Use when the core loop holds, when the user asks what classes, skills, stages or other content to have, throws a content seed, asks to tidy content records or content plan documents, or before editing the brief or adding a hypothesis for a new content direction."
+description: "Proposes game content (classes, skills, cards, stages, enemies, items) with the user, the main design step once the core loop holds. It proposes sourced genre laws first, then two or three structurally different sets that follow them, refines one with the user, and hands on pillar-level claims as hypotheses, rules to system design and numbers to data. Use when the core loop holds, when the user asks what classes, skills, stages or other content to have, throws a content seed, brings a written content plan or review to apply, asks to tidy content records or content plan documents, or before editing the brief or adding a hypothesis for a new content direction."
 license: MIT
 ---
 
 # 내용 제안
 
-게임에 넣을 내용(직업, 고유 스킬, 카드 계열, 스테이지, 적, 아이템)을 함께 짠다. 에이전트는 장르를 조사해 좋은 내용이 지키는 **법칙**을 먼저 제안하고, 그 법칙을 따르는 안을 낸다. 사용자는 법칙과 안을 고치고 고른다.
+게임에 넣을 내용(직업, 고유 스킬, 카드 계열, 스테이지, 적, 아이템)을 장르의 **법칙**부터 맞춰 함께 짠다.
 
 ## 원칙
 
@@ -40,7 +40,7 @@ license: MIT
 
 - [`check .`](../studio-data/SKILL.md)로 먼저 판정과 경고를 본다. 판정의 원본은 `data/playtests.json`이고 `design/production.md`가 아니다. 판정이 있으면 [그 절](references/when-called.md#가설에-판정이-있을-때)을 따른다.
 - 내용의 종류, 이번에 정할 개수(열어 두면 벌마다 다르다), 정하지 않을 것을 사용자와 맞춘다.
-- 사용자가 씨앗을 던졌으면 사용자의 말 그대로 먼저 적는다.
+- 사용자가 씨앗을 던졌으면 사용자의 말 그대로 먼저 적는다. 써 온 안이면 [그 절](references/when-called.md#사용자가-써-온-안을-가져왔을-때)을 따른다.
 - 브리프(필러, 안티필러, MVP, 범위 밖), `design/systems.json`, `data/`를 읽는다. 브리프가 없으면 법칙을 필러에 대지 못한다고 말하고 [concept-exploration](../concept-exploration/SKILL.md)부터 권한다.
 - 정하려는 내용이 브리프의 MVP 밖이거나 범위 밖 목록에 걸리면 처음에 그렇다고 말한다. 범위를 넓힐지, 나중 것으로 두고 짤지는 사용자가 정한다. 나중 것이면 5단계에서 시스템은 `scope: later`로만 적고 가설과 수치는 더하지 않는다.
 
@@ -73,7 +73,6 @@ license: MIT
 4. **나머지.** 생김새, 이름, 화면에서 무엇으로 구분되는지 같은 것이다. 기록에만 남기고 가설로 만들지 않는다.
 
 넘긴 곳은 기록의 '넘긴 곳'에 적는다.
-
 
 ## 보고
 
