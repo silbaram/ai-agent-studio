@@ -1,6 +1,6 @@
 ---
 name: content-ideas
-description: "Proposes game content (classes, skills, cards, stages, enemies, items) with the user, the main design step once the core loop holds. It proposes sourced genre laws first, then two or three structurally different sets that follow them, refines one with the user, and hands on pillar-level claims as hypotheses, rules to system design and numbers to data. Use when the core loop holds, when the user asks what classes, skills, stages or other content to have, throws a content seed, or before editing the brief or adding a hypothesis for a new content direction."
+description: "Proposes game content (classes, skills, cards, stages, enemies, items) with the user, the main design step once the core loop holds. It proposes sourced genre laws first, then two or three structurally different sets that follow them, refines one with the user, and hands on pillar-level claims as hypotheses, rules to system design and numbers to data. Use when the core loop holds, when the user asks what classes, skills, stages or other content to have, throws a content seed, asks to tidy content records or content plan documents, or before editing the brief or adding a hypothesis for a new content direction."
 license: MIT
 ---
 
@@ -70,7 +70,7 @@ license: MIT
 1. **필러를 건드리는 주장.** 플레이어가 이렇게 할 것이라는 주장이고, 필러가 거기에 기대며, 틀리면 이 내용을 다시 짜야 하는 것이다. 예: "직업마다 고르는 이유가 다르다". 브리프에 이미 있는 가설이 같은 행동을 보면 새 가설을 만들지 않고 그 가설로 시험한다. 없을 때만 [가설의 모양](../concept-exploration/references/brief.md#가설-hypotheses-1개-이상)대로, '재미가 무너지는 주장만 가설로 삼는다'를 지켜 더하자고 사용자에게 묻는다. 여럿이면 가장 위험한 하나부터 권한다.
 2. **새 규칙.** [system-design](../system-design/SKILL.md)의 `rules`로 옮긴다.
 3. **수치.** 체력, 속도, 쿨다운 같은 값이다. 종류나 쓰임새를 바꾸는 조정은 2로 간다. `data/`에 `[가정]`으로 둔다([numeric-provenance](../numeric-provenance/SKILL.md#태그)). 티어 곡선이 있으면 [stat-budget](../stat-budget/SKILL.md)의 초안으로 시작한다.
-4. **나머지.** 생김새, 이름, 화면에서 무엇으로 구분되는지 같은 것이다. 기록에만 남기고 가설로 만들지 않는다. 화면 구분은 나중에 [art-handoff](../art-handoff/SKILL.md)가 모은다.
+4. **나머지.** 생김새, 이름, 화면에서 무엇으로 구분되는지 같은 것이다. 기록에만 남기고 가설로 만들지 않는다.
 
 넘긴 곳은 기록의 '넘긴 곳'에 적는다.
 
