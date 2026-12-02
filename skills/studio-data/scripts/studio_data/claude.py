@@ -672,6 +672,75 @@ def _note_problems(path: Path) -> list[str]:
     return problems
 
 
+def _telling_reference(script: Path = SCRIPT) -> str:
+    return (script.resolve().parents[1] / "references/telling-the-user.md").as_posix()
+
+
+def _warning_counts(root: Path) -> dict:
+    """확인하지 않은 경고와 오류의 수. {"check_errors", "check": {코드: 수}, "prov_errors", "prov_warnings"}. 재지 못한 쪽은 빠진다."""
+    counts: dict = {}
+    try:
+        _, out = _run(["check", str(root), "--json"])
+        errors, warnings = _check_lines(json.loads(out))
+        counts["check_errors"] = len(errors)
+        counts["check"] = dict(Counter(w.split("[", 1)[1].split("]", 1)[0] if "[" in w else "기타" for w in warnings))
+    except (Exception, SystemExit):   # 세션 시작을 막지 않는다. 명령 안의 sys.exit도 잡는다
+        pass
+    design = root / "design"
+    if design.is_dir() and any(design.rglob("*.md")):
+        try:
+            _, out = _run(["provenance", str(design), "--json"])
+            levels = [f.get("level") for fr in json.loads(out).get("files", []) for f in fr.get("findings", [])]
+            counts["prov_errors"] = levels.count("error")
+            counts["prov_warnings"] = len(levels) - counts["prov_errors"]
+        except (Exception, SystemExit):
+            pass
+    return counts
+
+
+def _worse(now: dict, before: dict | None) -> bool:
+    """처음이거나, 오류가 있거나, 지난번 알린 때보다 어느 수가 늘었거나 새 코드가 생겼다."""
+    if not isinstance(before, dict) or now.get("check_errors") or now.get("prov_errors"):
+        return True
+    if now.get("prov_warnings", 0) > before.get("prov_warnings", 0):
+        return True
+    old = before.get("check") if isinstance(before.get("check"), dict) else {}
+    return any(n > old.get(code, 0) for code, n in (now.get("check") or {}).items())
+
+
+def _left_warnings(root: Path) -> str:
+    """사용자가 확인하지 않은 경고의 수(check, 설계 문서의 숫자 출처). 볼 것이 없거나 재지 못하면 빈 글.
+    프로젝트마다 마지막으로 알리라고 한 수를 남겨, 그 뒤로 늘지 않았으면 다시 알리라고 하지 않는다(그대로 둔 경고를 대화마다 되풀이하지 않는다)."""
+    if not any((root / d).is_dir() for d in WATCHED):
+        return ""
+    now = _warning_counts(root)
+    parts = []
+    codes = Counter(now.get("check") or {})
+    if now.get("check_errors") or codes:
+        detail = ", ".join(f"{k} {n}" for k, n in codes.most_common(4))
+        parts.append(f"check 오류 {now.get('check_errors', 0)} · 경고 {sum(codes.values())}" + (f"({detail})" if detail else ""))
+    if now.get("prov_errors") or now.get("prov_warnings"):
+        parts.append(f"숫자 출처(design/) 오류 {now.get('prov_errors', 0)} · 경고 {now.get('prov_warnings', 0)}")
+    if not parts:
+        return ""
+    folder = _state_dir()
+    path = folder / f"{hashlib.sha256(str(root.resolve()).encode('utf-8')).hexdigest()[:16]}-told.json" if folder else None
+    try:
+        before = json.loads(path.read_text(encoding="utf-8")) if path and path.is_file() else None
+    except (OSError, ValueError):
+        before = None
+    head = f" 이 프로젝트에 사용자가 확인하지 않은 경고가 있다: {'; '.join(parts)}."
+    if not _worse(now, before):
+        return head + " 지난번에 이미 알린 수에서 늘지 않았으므로 다시 알리지 않아도 된다."
+    if path:
+        try:
+            path.write_text(json.dumps(now, ensure_ascii=False), encoding="utf-8")
+        except OSError:
+            pass
+    return (head + " 이 대화에서 사용자에게 아직 말하지 않았으면 "
+            f"첫 보고 끝에 `{_telling_reference()}`의 '남은 경고' 모양으로 한 줄 알린다.")
+
+
 def session_start(payload_text: str, project: Path | None = None) -> tuple[int, str, str]:
     """세션을 시작할 때마다 배운 것을 어디에 남기는지 한 줄로 알린다. 보고 쪽 연결만으로는 그 문서를 열지 않으면 닿지 않는다.
     대화를 압축하거나 지우거나 이어 열면 앞서 보인 경고가 맥락에 없을 수 있어, 그 세션의 기록을 지워 다음 편집에 모두 보인다."""
@@ -679,7 +748,7 @@ def session_start(payload_text: str, project: Path | None = None) -> tuple[int, 
     root = _project(payload or {}, project)
     # 뒤 문장은 lessons.md '자리'의 자체 메모리 문장을 옮긴 것이다. 그 문서를 열기 전에 자체 메모리에 적어 버려서 여기도 둔다. 고치면 함께 고친다
     line = (f"같은 실수가 두 번째로 났거나 사용자가 전에도 그랬다고 하면 `{lessons_reference()}`(배운 것 한 줄)를 읽고 그대로 한다. "
-            "에이전트 자체 메모리에 적는 것으로 대신하지 않는다.")
+            "에이전트 자체 메모리에 적는 것으로 대신하지 않는다.") + _left_warnings(root)
     out = json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": line}})   # Windows 콘솔 인코딩에 걸리지 않게 ASCII로 낸다
     session = payload.get("session_id") if payload else None
     folder = _state_root() if isinstance(session, str) and session else None

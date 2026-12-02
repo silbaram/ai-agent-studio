@@ -100,7 +100,7 @@ python3 .claude/skills/studio-data/scripts/studio.py setup claude .
 | `.claude/settings.json`의 `hooks` | 아래 훅들. 사용자의 다른 훅과 설정은 그대로 둔다 |
 
 - **PostToolUse(Write·Edit)**: `design/`·`data/` 아래 파일을 고치면 데이터는 `check`, md는 `provenance`를 돌린다. 프로젝트 맨 위의 `continue.md`를 고치면 [노트 틀](references/continue-note.md)의 첫 줄 제목, 둘째 줄 틀 문장(`<스킬>` 자리는 60자까지), 크기 16000바이트를 본다. 오류는 에이전트에게 바로 보이고(종료 코드 2), 경고는 참고 정보로 붙는다. 편집을 되돌리지는 않는다. 한 세션(훅 입력의 `session_id`)의 두 번째 편집부터는 새 경고, 수치가 바뀐 경고, 풀린 경고만 적고 이미 보인 경고는 파일별 개수로 줄인다. 하위 에이전트는 따로 센다. 오류는 늘 모두 적는다. 지난 목록은 임시 폴더의 `studio-data-hook`(나만 읽는 권한)에 세션마다 남고 7일 지나면 지운다. 세션 id가 없거나 그 폴더에 쓰지 못하면 경고를 모두 적는다.
-- **SessionStart(시작·압축·지움·이어 열기)**: 같은 실수가 두 번째면 [배운 것 한 줄](references/lessons.md)을 따르라고 한 줄 알린다. 압축·지움·이어 열기 뒤에는 앞서 보인 경고가 맥락에서 빠졌을 수 있어 그 세션의 지난 목록을 지운다. 다음 편집에 경고를 모두 적는다.
+- **SessionStart(시작·압축·지움·이어 열기)**: 같은 실수가 두 번째면 [배운 것 한 줄](references/lessons.md)을 따르라고 한 줄 알린다. `design/`·`data/`가 있으면 `check`와 설계 문서 `provenance`의 확인하지 않은 오류·경고 수를 붙여 [남은 경고](references/telling-the-user.md#남은-경고)로 알리게 한다. 오류가 없고 지난번 알리게 한 수보다 늘지 않았으면 다시 알리라고 하지 않는다. 압축·지움·이어 열기 뒤에는 앞서 보인 경고가 맥락에서 빠졌을 수 있어 그 세션의 지난 목록을 지운다. 다음 편집에 경고를 모두 적는다.
 - **PreToolUse**: 판정 에이전트(`studio-judge`)가 파일을 쓰거나(Write·Edit·MultiEdit·NotebookEdit) `studio.py check`·`provenance`·`hypothesis` 밖의 명령을 실행하면 막는다. `--out`(파일 쓰기)과 셸 연결(`;`, `&&`, `|`, `>`, `$` 등)도 막는다. 다른 에이전트에는 관여하지 않는다.
 - **PreToolUse(범위)**: OpenSpec과 시스템 설계가 다 있는 프로젝트에서 `scope`에 오류가 있으면 게임을 만드는 파일의 편집, 메인 스펙 편집, `openspec archive`를 막는다. 범위를 넓히는 설계 편집은 사용자에게 묻는다. 자세한 내용은 [scope-guard](../scope-guard/SKILL.md).
 
