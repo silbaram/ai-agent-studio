@@ -1,6 +1,6 @@
 ---
 name: stat-budget
-description: "Sets stat budget curves per tier, zone, or level with per-stat costs and multipliers (rank, rarity, slot), checks every item and enemy against its expected budget, drafts new items and enemies from archetypes that split the budget across stats, and suggests stat costs from the combat formula. Use when designing tier or zone progression, adding items or enemies so they fit a curve, finding over- or under-budget entries, or deciding how much one stat point is worth, in any genre and engine."
+description: "Sets stat budget curves per tier, zone, or level with per-stat costs and multipliers (rank, rarity, slot), checks every item and enemy against its expected budget, drafts new items and enemies from archetypes that split the budget across stats, and suggests stat costs from the combat formula. Use when designing tier or zone progression, adding items or enemies so they fit a curve, finding over- or under-budget entries, or deciding how much one stat point is worth, in any genre and engine. Also use when asked whether cards, skills or runes fit their rarity: those whose effects are rules are compared by simulation instead of budgets."
 license: MIT
 ---
 
@@ -11,6 +11,7 @@ license: MIT
 - **예산** = Σ(스탯 × 스탯 원가). 원가는 "그 스탯 1이 예산 몇 점인가"다.
 - **기대 예산** = 곡선(기준 값) × 배수(등급·희귀도·부위 등).
 - 곡선과 원가는 기획 가정이다. [밸런스 공통 원칙](../studio-data/SKILL.md#밸런스-공통-원칙)을 따른다.
+- 효과가 규칙인 카드·스킬·룬은 예산으로 재지 않는다(스탯만 바꾸는 것은 예산으로 잰다). 등급에 맞는 세기인지는 [효과가 규칙인 콘텐츠의 비교](../studio-data/references/data-rules.md#효과가-규칙인-콘텐츠의-비교)대로 잰다.
 
 ## 도구
 
