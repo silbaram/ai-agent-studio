@@ -31,4 +31,4 @@
 - **새 시스템이 생기면**(직업 체계) [알파](../../production-milestones/SKILL.md#1-알파-기능-완료)로 되돌아갈지 사용자가 정한다. 알파는 MVP 시스템이 모두 본 게임에 있어야 끝난다. 되돌아간 횟수는 그 스킬의 기록이 센다.
 - **콘텐츠를 동결했으면** 새 항목을 넣기 전에 [콘텐츠를 늘리는 단계](../../production-milestones/SKILL.md#2-콘텐츠를-늘린다)로 되돌아갈지 사용자가 먼저 정한다. 규칙은 [베타](../../production-milestones/SKILL.md#3-베타-콘텐츠-동결과-다듬기)에 있다.
 - **새 가설을 어느 빌드로 시험할지 정한다.** 5단계에서 새 가설을 더하게 되면, 시험판에서 먼저 시험할지 본 게임 빌드에서 확인할지 사용자와 정한다. 본 게임 빌드에서 확인하는 법은 [본 게임 빌드에서 가설을 다시 확인한다](../../production-handoff/SKILL.md#7-본-게임-빌드에서-가설을-다시-확인한다)를 따른다.
-- 새 항목의 숫자와 묶음은 [콘텐츠 늘리기](../../production-milestones/references/content-growth.md)를 따른다. 개수의 원본은 그 단계의 '계획한 수'다. 기록의 '정할 것'에는 그 수를 옮겨 적지 않고 `design/production.md`를 가리킨다.
+- 새 항목의 숫자와 묶음은 [콘텐츠 늘리기](../../production-milestones/references/content-growth.md)를 따른다. 개수의 원본은 그 단계의 '계획한 수'다. 기록의 '범위'에는 그 수를 옮겨 적지 않고 `design/production.md`를 가리킨다.
