@@ -99,14 +99,14 @@ python3 .claude/skills/studio-data/scripts/studio.py setup claude .
 | `.claude/agents/studio-judge.md` | 읽기 전용 판정 에이전트. 원본은 `assets/claude/studio-judge.md` |
 | `.claude/settings.json`의 `hooks` | 아래 훅들. 사용자의 다른 훅과 설정은 그대로 둔다 |
 
-- **PostToolUse(Write·Edit)**: `design/`·`data/` 아래 파일을 고치면 데이터는 `check`, md는 `provenance`를 돌린다. 프로젝트 맨 위의 `continue.md`를 고치면 [노트 틀](references/continue-note.md)의 첫 줄 제목, 둘째 줄 틀 문장(`<스킬>` 자리는 60자까지), 크기 16000바이트를 본다. 오류는 에이전트에게 바로 보이고(종료 코드 2), 경고는 참고 정보로 붙는다. 편집을 되돌리지는 않는다. 한 세션(훅 입력의 `session_id`)의 두 번째 편집부터는 새 경고, 수치가 바뀐 경고, 풀린 경고만 적고 이미 보인 경고는 파일별 개수로 줄인다. 하위 에이전트는 따로 센다. 오류는 늘 모두 적는다. 지난 목록은 임시 폴더의 `studio-data-hook`(나만 읽는 권한)에 세션마다 남고 7일 지나면 지운다. 세션 id가 없거나 그 폴더에 쓰지 못하면 경고를 모두 적는다.
+- **PostToolUse(Write·Edit)**: `design/`·`data/` 아래 파일을 고치면 데이터는 `check`, md는 `provenance`를 돌린다. 프로젝트 맨 위의 `continue.md`를 고치면 [노트 틀](references/continue-note.md)의 첫 줄 시각, 둘째 줄 틀 문장(`<스킬>` 60자까지), 틀 밖 항목, 항목 길이('하던 일' 200자, 정할 것 밖 600자), 크기 16000바이트를 본다. 오류는 에이전트에게 바로 보이고(종료 코드 2), 경고는 참고 정보로 붙는다. 편집을 되돌리지는 않는다. 한 세션(훅 입력의 `session_id`)의 두 번째 편집부터는 새 경고, 수치가 바뀐 경고, 풀린 경고만 적고 이미 보인 경고는 파일별 개수로 줄인다. 하위 에이전트는 따로 센다. 오류는 늘 모두 적는다. 지난 목록은 임시 폴더의 `studio-data-hook`(나만 읽는 권한)에 세션마다 남고 7일 지나면 지운다. 세션 id가 없거나 그 폴더에 쓰지 못하면 경고를 모두 적는다.
 - **SessionStart(시작·압축·지움·이어 열기)**: 같은 실수가 두 번째면 [배운 것 한 줄](references/lessons.md)을 따르라고 한 줄 알린다. `design/`·`data/`가 있으면 `check`와 설계 문서 `provenance`의 확인하지 않은 오류·경고 수를 붙여 [남은 경고](references/telling-the-user.md#남은-경고)로 알리게 한다. 오류가 없고 지난번 알리게 한 수보다 늘지 않았으면 다시 알리라고 하지 않는다. 압축·지움·이어 열기 뒤에는 앞서 보인 경고가 맥락에서 빠졌을 수 있어 그 세션의 지난 목록을 지운다. 다음 편집에 경고를 모두 적는다.
 - **PreToolUse**: 판정 에이전트(`studio-judge`)가 파일을 쓰거나(Write·Edit·MultiEdit·NotebookEdit) `studio.py check`·`provenance`·`hypothesis` 밖의 명령을 실행하면 막는다. `--out`(파일 쓰기)과 셸 연결(`;`, `&&`, `|`, `>`, `$` 등)도 막는다. 다른 에이전트에는 관여하지 않는다.
 - **PreToolUse(범위)**: OpenSpec과 시스템 설계가 다 있는 프로젝트에서 `scope`에 오류가 있으면 게임을 만드는 파일의 편집, 메인 스펙 편집, `openspec archive`를 막는다. 범위를 넓히는 설계 편집은 사용자에게 묻는다. 자세한 내용은 [scope-guard](../scope-guard/SKILL.md).
 
 다시 실행하면 이 도구가 넣은 훅만 바꾼다. `settings.json`이 JSON이 아니거나, `studio-judge.md`가 이미 있는데 setup이 만든 파일이 아니면 아무것도 바꾸지 않고 종료 코드 2로 끝난다. 훅이 쓸 파이썬은 `--python`으로 바꾼다(기본: Windows `py`, 그 밖 `python3`).
 
-확인 범위: Claude Code 2.1.316, WSL(Linux)에서 실제 세션으로 확인했다. 판정 에이전트의 `check`는 통과하고 셸 리다이렉트 쓰기는 막혔으며, 메인 에이전트의 데이터 오류 편집은 오류로 되돌아왔고 메인 에이전트는 막히지 않았다. 편집 훅의 경고 줄이기는 실제 세션에서 `session_id`가 넘어오고 이어 열면 지워지는 것을 확인했다(하위 에이전트 편집과 대화 압축 뒤는 보지 못했다). SessionStart의 배운 것 시작 알림도 실제 세션에서 확인했다. Windows(Claude Code, 훅 명령 `py`)는 실제 프로젝트 세션에서 시작 알림과 판정 에이전트 쓰기 차단이 도는 것을 보았고, 정식 현장 시험은 하지 않았다. Claude Code가 그 값을 넘기지 않으면 경고를 모두 적는다. Codex에는 같은 장치가 없다.
+확인 범위: Claude Code 2.1.316, WSL(Linux)에서 실제 세션으로 확인했다. 판정 에이전트의 `check`는 통과하고 셸 리다이렉트 쓰기는 막혔으며, 메인 에이전트의 데이터 오류 편집은 오류로 되돌아왔고 메인 에이전트는 막히지 않았다. 편집 훅의 경고 줄이기는 실제 세션에서 `session_id`가 넘어오고 이어 열면 지워지는 것을 확인했다(하위 에이전트 편집과 대화 압축 뒤는 보지 못했다). SessionStart의 배운 것 시작 알림도 실제 세션에서 확인했다. Windows(Claude Code, 훅 명령 `py`)는 실제 프로젝트 세션에서 시작 알림과 판정 에이전트 쓰기 차단이 도는 것을 보았고, 정식 현장 시험은 하지 않았다. Codex에는 같은 장치가 없다.
 
 범위 훅의 확인 범위는 [scope-guard의 한계](../scope-guard/SKILL.md#한계)에 있다.
 
