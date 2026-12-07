@@ -634,38 +634,95 @@ def lessons_reference(script: Path = SCRIPT) -> str:
 NOTE_NAME = "continue.md"   # 게임 프로젝트 맨 위의 이어 갈 일 노트
 NOTE_MAX_BYTES = 16000     # 정할 것 여덟을 모양대로 적어도 이보다 작다(한글은 한 글자 3바이트). 넘으면 지난 일과 경위가 쌓인 것이다
 NOTE_SKILL_MAX = 60        # 둘째 줄의 <스킬> 자리에 들어갈 글자 수
+NOTE_DOING_MAX = 200       # '하던 일' 한 줄의 글자 수. 스킬, 단계, 한 줄 설명은 100자 안팎이다. 넘으면 결정과 인용이 들어간 것이다
+NOTE_ITEM_MAX = 600        # 정할 것 밖 항목 하나(들여 쓴 줄 포함)의 글자 수. 먼저 읽을 것에 파일 열둘을 절과 함께 적어도 500자 안팎이다
+NOTE_TITLE = re.compile(r"# 이어 갈 일 \(\d{4}-\d{2}-\d{2}[ T]\d{1,2}:\d{2}(:\d{2})? ?(Z|[A-Z]{2,5}|[+-]\d{2}:?\d{2})\)")
+NOTE_ITEM = re.compile(r"- (\*\*)?([^:*(]+?)(\*\*)?\s*(\(.*?\))?\s*(\*\*)?:")
+NOTE_NUMBERED = re.compile(r"\d+[.)]\s")
 
 
 def _note_doc(script: Path = SCRIPT) -> Path:
     return script.resolve().parents[1] / "references/continue-note.md"
 
 
+def _text_block(path: Path, after: str = "") -> list[str]:
+    """문서에서 `after` 뒤 첫 ```text 블록의 줄들. 읽지 못하면 빈 목록."""
+    try:
+        text = path.read_text(encoding="utf-8")
+        return text[text.index(after):].split("```text\n", 1)[1].split("```", 1)[0].splitlines()
+    except (OSError, ValueError, IndexError):
+        return []
+
+
+def _labels(lines: list[str]) -> list[str]:
+    return [m.group(2).strip() for m in map(NOTE_ITEM.match, lines) if m]
+
+
 def note_pickup_line(script: Path = SCRIPT) -> str:
     """노트 틀의 둘째 줄('이어 받는 법: <스킬> …'). 틀의 원본은 continue-note.md다. 읽지 못하면 빈 글."""
-    try:
-        block = _note_doc(script).read_text(encoding="utf-8").split("```text\n", 1)[1].split("```", 1)[0]
-    except (OSError, IndexError):
-        return ""
-    lines = block.splitlines()
+    lines = _text_block(_note_doc(script))
     return lines[1] if len(lines) > 1 else ""
 
 
+def note_items(script: Path = SCRIPT) -> list[str]:
+    """노트 틀의 항목 이름('하던 일', '정할 것' …) 차례대로."""
+    return _labels(_text_block(_note_doc(script)))
+
+
+def _decision_labels(script: Path = SCRIPT) -> list[str]:
+    """telling-the-user.md '정할 것' 모양의 줄 이름('고를 수 있는 것', '추천', '정하지 않으면')."""
+    return _labels(_text_block(script.resolve().parents[1] / "references/telling-the-user.md", "## 정할 것"))
+
+
 def _note_problems(path: Path) -> list[str]:
-    """continue.md가 틀(첫 줄 제목, 둘째 줄 틀 문장)과 크기 눈금을 지키는지. 어긋난 곳마다 한 줄."""
+    """continue.md가 틀(첫 줄 제목과 시각, 둘째 줄 틀 문장, 틀의 항목만)과 눈금을 지키는지. 어긋난 곳마다 한 줄.
+    항목 줄은 '- <항목>:'이고 항목 이름 뒤 괄호 덧말과 굵게(**)는 받는다. 들여 쓴 줄과 빈 줄은 앞 항목 안의 줄로 센다.
+    정할 것 안에서는 번호 줄과 telling-the-user.md '정할 것' 모양의 줄을 들여 쓰지 않아도 받는다."""
     try:
         text = path.read_text(encoding="utf-8-sig")   # Windows 편집기가 붙이는 BOM은 제목 앞 글자로 보지 않는다
     except (OSError, UnicodeDecodeError):
         return []
     lines, problems = text.splitlines(), []
-    if not (lines and lines[0].startswith("# 이어 갈 일 (")):
+    title = lines[0].strip() if lines else ""
+    timed = NOTE_TITLE.match(title)
+    if not title.startswith("# 이어 갈 일 ("):
         problems.append("첫 줄이 '# 이어 갈 일 (<적은 날짜와 시각>)'이 아닙니다.")
+    elif not timed:
+        problems.append("첫 줄에 날짜, 시각, 시간대가 다 있지 않습니다. 예: '# 이어 갈 일 (2026-11-23 14:05 +09:00)'. 다음 대화가 이 시각 뒤에 바뀐 파일을 찾습니다.")
+    elif title[timed.end():].strip():
+        problems.append(f"첫 줄은 제목과 시각만 둡니다. 뒤에 붙은 '{title[timed.end():].strip()[:30]}'는 '하던 일'에 적습니다.")
     template = note_pickup_line()
+    second = lines[1] if len(lines) > 1 else ""
     if "<스킬>" in template:
         head, tail = template.split("<스킬>", 1)
-        second = lines[1] if len(lines) > 1 else ""
         skill = second[len(head):len(second) - len(tail)] if len(second) > len(head) + len(tail) else ""
         if not (second.startswith(head) and second.endswith(tail) and skill.strip() and len(skill) <= NOTE_SKILL_MAX):
             problems.append("둘째 줄이 틀 문장과 다릅니다. 둘째 줄은 `<스킬>`만 채운 틀 그대로이고, 하던 일과 경위는 넣지 않습니다.")
+    items, shape = note_items(), _decision_labels()
+    if items:
+        body = lines[1:] if NOTE_ITEM.match(second) else lines[2:]   # 둘째 줄을 빠뜨렸으면 첫 항목부터 센다
+        strays, sizes, current = [], {}, ""
+        for line in body:
+            if not line.strip() or line[0].isspace():
+                sizes[current] = sizes.get(current, 0) + len(line.strip())
+                continue
+            match = NOTE_ITEM.match(line)
+            name = match.group(2).strip() if match else ""
+            if current == items[1] and (NOTE_NUMBERED.match(line) or name in shape):
+                sizes[current] = sizes.get(current, 0) + len(line)
+            elif name in items:
+                current, sizes[name] = name, len(line)
+                if name == items[0] and len(line) > NOTE_DOING_MAX:
+                    problems.append(f"'{name}' 줄이 {len(line)}자로 {NOTE_DOING_MAX}자를 넘습니다. 스킬, 단계, 한 줄 설명만 둡니다.")
+            else:
+                strays.append(f"'{name}'" if name else f"'{line[:30]}'")
+        if strays:
+            problems.append(f"틀에 없는 항목이나 줄: {', '.join(dict.fromkeys(strays))}. 항목은 {', '.join(items)}뿐이고 그 안의 줄은 들여 씁니다. "
+                            "정한 것, 새로 연 주제, 경위는 기록(design/, reports/)에 있으니 노트에 옮기지 않고 '먼저 읽을 것'에 그 파일과 절만 적습니다. 다른 항목에 합치지 않습니다.")
+        for name in items[2:]:
+            if sizes.get(name, 0) > NOTE_ITEM_MAX:
+                problems.append(f"'{name}' 항목이 {sizes[name]}자로 {NOTE_ITEM_MAX}자를 넘습니다. 정한 것과 경위, 다시 돌리는 명령은 기록과 reports/에 두고 "
+                                "여기에는 남은 일과 파일 이름만 적습니다. 다른 항목에 합치지 않습니다.")
     size = len(text.encode("utf-8"))
     if size > NOTE_MAX_BYTES:
         problems.append(f"노트가 {size}바이트로 {NOTE_MAX_BYTES}바이트를 넘습니다. 남은 정할 것과 할 일, 커밋하지 않은 변경만 남깁니다.")
